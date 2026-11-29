@@ -348,7 +348,7 @@
     ["pallets", "Pallets"], ["qty", "Qty"], ["items", "Item #s"], ["carrier", "Carrier"], ["trailer", "Trailer"],
     ["seal", "Seal"], ["shipper", "Shipper"], ["consignee", "Consignee"], ["location", "Warehouse"], ["status", "Status"]];
   const PALLET_COLS = [["date", "Date"], ["direction", "Direction"], ["inv_receipt", "INV Receipt"], ["bill_to_ref", "Bill-To Ref"],
-    ["lwh_id", "LWH ID"], ["customer_id", "Customer ID"], ["item_number", "Item #"], ["item_description", "Item Description"],
+    ["lwh_id", "LWH ID"], ["made_from", "From LWH ID"], ["customer_id", "Customer ID"], ["item_number", "Item #"], ["item_description", "Item Description"],
     ["qty", "Qty"], ["location", "Warehouse"]];
 
   const palletCols = () => (S.dash && S.dash.has_customer_ids === false ? PALLET_COLS.filter(([k]) => k !== "customer_id") : PALLET_COLS);
@@ -364,8 +364,17 @@
     const has = (v) => String(v ?? "").toUpperCase().includes(q);
     const loadHit = new Set(t.loads.filter((l) => [l.inv_receipt, l.bill_to_ref, l.items, l.shipper, l.consignee, l.carrier, l.trailer].some(has))
                                     .map((l) => l.inv_receipt));
-    const pallets = t.pallets.filter((p) => loadHit.has(p.inv_receipt) ||
-      [p.item_number, p.item_description, p.bill_to_ref, p.inv_receipt, p.lwh_id, p.customer_id, p.lot_number].some(has));
+    let pallets = t.pallets.filter((p) => loadHit.has(p.inv_receipt) ||
+      [p.item_number, p.item_description, p.bill_to_ref, p.inv_receipt, p.lwh_id, p.made_from, p.customer_id, p.lot_number].some(has));
+    // An outbound record gets a new LWH ID and keeps the original in made_from: pull in the other half of each
+    // matched pallet, so searching the inbound LWH ID also shows its outbound (and the other way round).
+    const linked = new Set();
+    pallets.forEach((p) => { if (p.lwh_id) linked.add(String(p.lwh_id)); if (p.made_from) linked.add(String(p.made_from)); });
+    if (linked.size && linked.size <= 5000) {
+      const seen = new Set(pallets);
+      t.pallets.forEach((p) => { if (!seen.has(p) && (linked.has(String(p.lwh_id)) || (p.made_from && linked.has(String(p.made_from))))) pallets.push(p); });
+      pallets = pallets.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.direction === "Inbound" ? -1 : 1)));
+    }
     const ids = new Set([...loadHit, ...pallets.map((p) => p.inv_receipt)]);
     return { loads: t.loads.filter((l) => ids.has(l.inv_receipt)), pallets };
   }
