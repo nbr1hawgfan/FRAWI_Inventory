@@ -1,0 +1,33 @@
+@font-face{font-family:FEH;font-weight:100 1000;font-display:swap;src:url(fonts/sofia-sans-condensed.woff2)}
+@font-face{font-family:FEB;font-weight:100 1000;font-display:swap;src:url(fonts/sofia-sans-semi-condensed.woff2)}
+/* Franklin Electric look on top of styles.css (the shared counts styles) */
+:root{--red:#014983;--red-dark:#014983;--red-tint:#e3eef8;--black:#141414;--ink:#141414;--muted:#555;--font:"FEB",Arial,sans-serif;--cond:"FEH","Arial Narrow",Arial,sans-serif;
+ --navy:#014983;--blue:#2b75b2;--char:#3d3d3d;--tan:#c9ab7c;--tan2:#f3eadb;--h:var(--cond);--b:var(--font)}
+body{font-size:17px}:focus-visible{outline-color:var(--tan)}a.link-btn{text-decoration:none}
+/* header */
+.top{display:flex;height:84px;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.top .slash{position:absolute;right:0;top:0;bottom:0;width:52%;background:linear-gradient(135deg,transparent 0 62px,var(--blue) 62px 92px,#fff 92px 102px,var(--navy) 102px)}
+.top .brand{color:#000;text-decoration:none;font:850 30px/1 var(--h);padding-left:24px;position:relative}
+.top .who{position:relative;color:#fff;padding-right:24px;display:flex;gap:18px;align-items:center}
+.top .who button{color:#fff;background:none;border:1px solid #ffffff90;min-height:40px;padding:0 14px}
+nav{background:var(--char);margin-top:6px;position:sticky;top:0;z-index:5;overflow-x:auto}
+nav .in{display:flex;padding:0 6px;background:linear-gradient(135deg,transparent calc(100% - 112px),#fff calc(100% - 112px) calc(100% - 100px),var(--blue) calc(100% - 100px));min-width:max-content}
+nav a{display:flex;align-items:center;text-decoration:none;background:none;border:0;color:#fff;padding:0 18px;height:54px;font-weight:600;font-size:18px;white-space:nowrap;border-bottom:5px solid transparent}
+nav a[aria-current=page]{background:#000;border-color:var(--tan)}
+nav .pad{flex:1;min-width:116px}
+
+.top .who{flex-direction:row;align-items:center;gap:18px}
+.page{max-width:1240px;margin:auto;padding:36px 24px 10px;min-height:60vh}
+.pt{font:800 34px/1.05 var(--h);margin:0 0 18px}
+.btn,.seg,.cc-card,.modal-card,.notice,.stat,.bay-btn,.scan,.scan input,.pill,.res,.table-wrap,.choice,.modal input,.modal select,.modal textarea,.feedback,.other-bay input,.progress{border-radius:0!important}
+.btn{border:1.5px solid var(--navy);color:var(--navy);min-height:44px}.btn.primary{background:linear-gradient(118deg,var(--blue) 0 62%,var(--navy) 62.3%);border:0;padding:0 38px 0 18px}.btn.primary:hover{background:var(--navy)}
+.seg{border:1.5px solid var(--navy)}.seg-btn{color:var(--navy);min-height:44px}.seg-btn+.seg-btn{border-left:0}.seg-btn.active{background:var(--navy)}
+.cc-card{border-left-color:var(--blue)}.cc-card.st-closed,.cc-card.st-review{border-left-color:var(--tan)}
+.pill{text-transform:none;letter-spacing:0;font-size:15px}
+th{background:#fff;color:var(--muted);border-bottom:2px solid #000}tbody tr:nth-child(even) td{background:#fff}
+.res.missing,.res.extra,.res.unknown,.feedback.err{background:#fbe9e7;color:#a3180c}.stat.bad .num,.diff-neg{color:#a3180c}.pill.overdue{background:#a3180c}.form-err{color:#a3180c}
+.labels{border-top:4px solid #000;margin-top:44px;padding-top:16px}.labels h2{font-size:34px;line-height:1.05;margin:0}.labels h3{font-size:23px;margin:0}.labels p{margin:6px 0 12px;color:var(--muted)}
+.lrow{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:22px}.lrow>div{border-left:6px solid var(--tan);padding-left:18px}.lrow input{display:block;width:100%;height:48px;border:1.5px solid var(--char);padding:0 14px;margin-bottom:10px}
+.ff{background:#000;color:#fff;margin-top:40px;padding:20px 24px;font-size:15px;text-align:center}
+@media(max-width:860px){.top{height:66px}.top .slash{width:245px}.top .brand{font-size:22px;padding-left:16px}.top .who span{display:none}.top .who{padding-right:14px}nav .pad{display:none}nav .in{background:none}.lrow{grid-template-columns:1fr}.page{padding:28px 16px}}
+@media print{header,nav,.ff,.page{display:none!important}}

@@ -121,7 +121,7 @@
       await loadDashboard();
       if (S.features.cycle_counts && window.Counts) window.Counts.summary();
       const hashTab = (location.hash || "").replace("#", "");
-      showTab(["inventory", "items", "transactions", "counts"].includes(hashTab) ? hashTab : "dashboard");
+      showTab(C.classic ? "counts" : ["inventory", "items", "transactions", "counts"].includes(hashTab) ? hashTab : "dashboard");
     } catch (e) { fail(e); }
     finally { busy(false); }
   }
@@ -535,7 +535,7 @@
     S.tab = name;
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     ["dashboard", "inventory", "items", "transactions", "counts"].forEach((t) => ($("tab-" + t).hidden = t !== name));
-    try { history.replaceState(null, "", name === "dashboard" ? location.pathname : "#" + name); } catch { /* ignore */ }
+    if (!C.classic) try { history.replaceState(null, "", name === "dashboard" ? location.pathname : "#" + name); } catch { /* ignore */ }
     if (name === "inventory" && !S.lastSearch) search(1);
     if (name === "transactions" && !S.tx) loadTx(false);
     if (name === "counts" && window.Counts) window.Counts.show();

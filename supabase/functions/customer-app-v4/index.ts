@@ -3,6 +3,7 @@
    POST JSON { action, token, ... }
      data   -> all pallets on hand + every saved in/out event for the signed-in customer
      usage  -> admin only: last 30 days of who used the app and what they asked
+     user_delete  admin: { id }  removes a person and their PIN for good; what they did stays in the activity log
      note   { kind, what }  records a search, bay, day or download under the person's name
    verify_jwt = false: it does its own PIN-session check, like v2 and v3. */
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -24,12 +25,12 @@ async function sha256Hex(t: string) {
 async function session(token: string) {
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const { data } = await db.from("cust_app_sessions")
-    .select("expires_at, customer_code, cust_app_users!inner(name, role, active, customer_code)")
+    .select("expires_at, customer_code, user_id, cust_app_users!inner(name, role, active, customer_code)")
     .eq("token_hash", await sha256Hex(token)).maybeSingle();
   // deno-lint-ignore no-explicit-any
   const u = (data as any)?.cust_app_users;
   if (!data || !u?.active || u.customer_code !== data.customer_code || new Date(data.expires_at) < new Date()) return null;
-  return { name: u.name as string, role: u.role as string, customer: data.customer_code as string };
+  return { userId: data.user_id as number, name: u.name as string, role: u.role as string, customer: data.customer_code as string };
 }
 
 Deno.serve(async (req) => {
@@ -50,6 +51,18 @@ Deno.serve(async (req) => {
       const { data, error } = await db.rpc("cust4_usage", { p_customer: s.customer });
       if (error) throw error;
       return reply(data, 200, origin);
+    }
+    if (body.action === "user_delete") {
+      if (s.role !== "admin") return reply({ error: "Only an admin can delete people." }, 403, origin);
+      const uid = Number(body.id);
+      if (!Number.isSafeInteger(uid) || uid <= 0) return reply({ error: "That person was not found." }, 400, origin);
+      if (uid === s.userId) return reply({ error: "You can't delete yourself. Ask another admin." }, 400, origin);
+      const { data, error } = await db.from("cust_app_users").delete()      // their sessions go with them (cascade)
+        .eq("id", uid).eq("customer_code", s.customer).select("name");
+      if (error) throw error;
+      if (!data?.length) return reply({ error: "That person was not found." }, 404, origin);
+      await db.from("cust_app_access_log").insert({ customer_code: s.customer, user_name: s.name, action: `Deleted user ${data[0].name}` });
+      return reply({ ok: true }, 200, origin);
     }
     if (body.action === "note") {
       const k = KINDS[String(body.kind)];
