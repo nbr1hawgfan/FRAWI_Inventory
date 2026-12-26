@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="counts.css">
+<link rel="stylesheet" href="labels.css">
 <script src="config.js"></script>
 </head>
 <body>
@@ -199,10 +200,10 @@
         <p id="ccInfo" class="info"></p>
         <div id="ccList" class="cc-list"></div>
         <div id="ccSchedules" hidden></div>
-        <section class="labels"><h2>Barcode labels</h2><p>Print them, or choose Save as PDF in the print window.</p>
-          <div class="lrow"><div><h3>Bays</h3><p>Rack labels, a bay list, or each bay with its pallets.</p><button id="ccBayLabelsBtn" class="btn">Print bay barcodes</button></div>
-          <div><h3>Part numbers</h3><p><label for="lbItem">Part number, or blank for all</label></p><input id="lbItem" autocomplete="off"><button id="lbItems" class="btn">Print part barcodes</button></div>
-          <div><h3>Pallets</h3><p><label for="lbPal">Customer IDs, a part number or bay:E01</label></p><input id="lbPal" autocomplete="off"><button id="lbPals" class="btn">Print pallet barcodes</button></div></div></section>
+        <section class="labels"><h2>Barcode labels</h2><p>4x6 labels print one per page. In the print window, pick your label printer and the 4x6 paper size.</p>
+          <div class="lrow"><div><h3>Bays</h3><p><label for="lbBay">Bays, like A01 or MR1*, or blank for all</label></p><input id="lbBay" autocomplete="off"><button id="lbBays" class="btn">Print 4x6 labels</button><button id="ccBayLabelsBtn" class="btn link">Letter-size bay sheets</button></div>
+          <div><h3>Part numbers</h3><p><label for="lbItem">Part number, or blank for all</label></p><input id="lbItem" autocomplete="off"><button id="lbItems" class="btn">Print 4x6 labels</button><button id="lbItemsL" class="btn link">Letter-size list</button></div>
+          <div><h3>Pallets</h3><p><label for="lbPal">Customer IDs, a part number or bay:E01</label></p><input id="lbPal" autocomplete="off"><button id="lbPals" class="btn">Print 4x6 labels</button><button id="lbPalsL" class="btn link">Letter-size list</button></div></div></section>
       </div>
       <div id="ccDetail" hidden></div>
     </section>
@@ -224,10 +225,11 @@
 <div id="busy" class="busy" hidden><div class="spinner"></div><span id="busyText">Loading</span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.12.3/JsBarcode.all.min.js"></script>
+<script src="vendor/JsBarcode.all.min.js"></script>
 <script src="app.js"></script>
 <script src="counts.js"></script>
 <script src="print.js"></script>
+<script src="labels.js"></script>
 <script src="counts-page.js"></script>
 <!-- LWH-USAGE-START: anonymous app-usage ping (see hub.logisticswarehouse.net/usage/) -->
 <script>

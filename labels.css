@@ -1,0 +1,28 @@
+/* 4x6 labels. Sized in inches so they print true on a 4x6 label printer. Same layout as the Nissan tag. */
+.t46{width:4in;height:5.98in;box-sizing:border-box;padding:.16in .18in;background:#fff;color:#000;display:flex;flex-direction:column;font:12pt/1.25 Arial,Helvetica,sans-serif;overflow:hidden}
+.t46 svg{display:block;width:100%}
+.t46-head{display:flex;justify-content:space-between;align-items:center;gap:.1in;border-bottom:.05in solid #000;padding-bottom:.05in}
+.t46-co{font-weight:700;font-size:9.5pt;line-height:1.1;white-space:nowrap}.t46-co small{display:block;font-weight:400;font-size:8pt}
+.t46-cust{font-weight:700;font-size:12.5pt;line-height:1;text-align:right;white-space:nowrap}
+.t46-lab{margin-top:.07in;font-size:9pt;font-weight:700}
+.t46-big{height:1.2in}
+.t46-bigtxt{font:700 22pt/1.05 "Courier New",monospace;text-align:center;white-space:pre;margin-top:.02in}
+.t46-row{display:flex;gap:.14in;align-items:flex-end;margin-top:.05in;border-top:1px solid #000;padding-top:.06in}
+.t46-small{flex:1;min-width:0}.t46-small svg{height:.46in}.t46-small div{font:700 12pt/1.15 "Courier New",monospace}
+.t46-bay{text-align:right;white-space:nowrap}.t46-bay b{display:block;font-size:26pt;line-height:1}
+.t46-part{border-top:1px solid #000;margin-top:.05in;padding-top:.05in}.t46-part svg{height:.42in}.t46-part div{font:700 14pt/1.2 "Courier New",monospace;white-space:pre}
+.t46-part .t46-lab{margin:0 0 .02in;font:700 9pt Arial,sans-serif}
+.t46-grid{display:grid;grid-template-columns:auto 1fr;gap:.02in .12in;margin:.05in 0 0;border-top:1px solid #000;padding-top:.05in}
+.t46-grid dt{font-weight:700}.t46-grid dd{margin:0;font-family:"Courier New",monospace;font-weight:700;overflow-wrap:anywhere}
+.t46-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:7.5pt;color:#333}
+.t46-note{font-size:8pt;font-weight:700;text-align:center}
+.t46-name{font-weight:700;text-align:center;line-height:1;margin:auto 0 .2in;white-space:nowrap}
+.t46-mid{height:1.7in}
+#tagPrint{display:none}
+@media print{
+ body.printing-tags{margin:0!important;padding:0!important;background:#fff!important;min-height:0!important}
+ body.printing-tags>*:not(#tagPrint){display:none!important}
+ body.printing-tags #tagPrint{display:block!important}
+ body.printing-tags .t46{break-after:page;page-break-after:always}
+ body.printing-tags .t46:last-child{break-after:auto;page-break-after:auto}
+}

@@ -5,6 +5,7 @@
 - **Here is what we have** (pallets, part numbers, pallet history, Excel), **What shipped**, **Shipping volumes**, **Bay map**.
 - **People and activity** (admin role only): add people, change PINs, turn people off, see sign-ins and searches.
 - **Counts and labels** (`counts.html`, 3.1.0) has cycle counts and barcode sheets in the same look and sign-in. The old 2.x screens are gone.
+- **4x6 labels** (`labels.js`, 3.2.0) for pallets, part numbers and bays, laid out like the Nissan tag. Header text is in `config.js` (`label`).
 - Admins can turn people off or delete them; past activity stays in the log.
 - Sign-in and people use the shared `customer-app-v3` function. Data, usage and activity notes use `customer-app-v4` (`supabase/`).
 - Pallet history is kept for good in `cust_unit_events` from 2026-09-28 on (`v3.features.unit_history` for FRAWI).

@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#014983"><meta name="robots" content="noindex, nofollow"><title>Franklin Electric Inventory</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <script src="config.js"></script>
-<link rel="stylesheet" href="franklin.css"></head><body>
+<link rel="stylesheet" href="franklin.css"><link rel="stylesheet" href="labels.css"></head><body>
 <main id="gate" hidden>
  <div class="art"><div class="brand">Franklin Electric</div>
   <div style="padding-bottom:26vh"><h1>Your warehouse, answered.</h1><p>See what is in the building, where it sits, and the day anything shipped.</p></div>
@@ -30,7 +30,7 @@
  <section id="vol" hidden><div class="wrap sec"><div class="head"><div><h2 id="vt"></h2><p class="note" id="vs" style="margin:8px 0 0"></p></div><div style="display:flex;gap:12px;flex-wrap:wrap"><div class="seg" id="vm"><button data-m="n" aria-pressed="true">Pallets</button><button data-m="q" aria-pressed="false">Qty</button></div><button class="btn2" id="vx">Download to Excel</button></div></div>
   <div class="scroll" style="padding-top:12px"><div class="wk" id="wk"></div></div><p class="key"><span><i style="background:#c9ab7c"></i>Shipped</span><span><i style="background:#2b75b2"></i>Arrived</span><span class="note">Week starting Monday</span></p>
   <h2 style="margin:34px 0 10px">Parts that ship the most</h2><div class="scroll"><table id="vp"></table></div></div></section>
- <section id="items" hidden><div class="wrap sec"><div class="head"><div><h2>Here is what we have</h2><p class="note" id="it" style="margin:8px 0 0"></p></div><button class="btn" id="ix">Download to Excel</button></div>
+ <section id="items" hidden><div class="wrap sec"><div class="head"><div><h2>Here is what we have</h2><p class="note" id="it" style="margin:8px 0 0"></p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn2" id="il">Print 4x6 labels</button><button class="btn" id="ix">Download to Excel</button></div></div>
   <div class="age" id="ag" aria-label="Filter by days on hand"></div>
   <div class="head" style="margin:20px 0 14px;justify-content:flex-start"><input class="f" id="if" style="width:460px" aria-label="Search the inventory list" placeholder="Search any number on the pallet"><div class="seg" id="iv"><button data-m="p" aria-pressed="true">Every pallet</button><button data-m="i" aria-pressed="false">By part number</button><button data-m="h" aria-pressed="false">Pallet history</button></div></div>
   <div class="scroll"><table id="itb"></table></div><button class="btn2" id="more" style="margin-top:16px">Show more</button></div></section>
@@ -38,6 +38,8 @@
  <form id="pa" class="add" autocomplete="off"><label>Name<input class="f" id="pn" maxlength="40"></label><label>Access<select class="f" id="pc"><option value="customer">Customer</option><option value="lwh">Logistics Warehouse</option><option value="admin">Admin</option></select></label><label>6-digit PIN<input class="f" id="pp" inputmode="numeric" maxlength="6"></label><button type="button" class="btn2" id="pr">Pick one for me</button><button class="btn">Add person</button></form><div class="err" id="pe" role="alert"></div><h3 style="margin-top:26px">How it is being used</h3><div class="use"><div><h3>People, last 30 days</h3><div id="ub"></div><h3 style="margin-top:30px">Asked about most</h3><div id="ua"></div></div><div><h3>Activity</h3><div class="scroll"><table id="ul"></table></div></div></div></div></section>
  <footer><div class="wrap"><span id="asof"></span> <button class="link" id="ref" style="color:#fff">Refresh</button><br>Storage and handling by Logistics Warehouse, Inc., Fort Smith, Arkansas.</div></footer>
 </div><div id="toast" role="status" hidden></div>
+<script src="vendor/JsBarcode.all.min.js"></script>
+<script src="labels.js"></script>
 <script src="franklin.js"></script>
 <!-- LWH-USAGE-START: anonymous app-usage ping (see hub.logisticswarehouse.net/usage/) -->
 <script>
