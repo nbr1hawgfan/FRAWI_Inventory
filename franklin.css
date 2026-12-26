@@ -19,7 +19,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 #gate{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:#fff}
 #gate .art{background:var(--navy);position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,72% 100%,0 100%);display:flex;flex-direction:column;justify-content:space-between;padding:48px;color:#fff}
 #gate .art h1{font-size:clamp(44px,5.6vw,82px);max-width:8.5em;position:relative}
-#gate .art p{max-width:22em;position:relative;font-size:20px;margin:18px 0 0}
+#gate .art p{max-width:min(22em,74%);position:relative;font-size:20px;margin:18px 0 0}
 #gate .art svg{position:absolute;inset:auto 0 0 0;width:100%;height:42%}
 #gate form{align-self:center;padding:32px 48px 32px 16px;max-width:480px}
 #gate input{display:block;width:100%;height:64px;font-size:32px;letter-spacing:.35em;padding:0 18px;border:2px solid var(--char);margin:8px 0 14px}
