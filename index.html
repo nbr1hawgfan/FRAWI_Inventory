@@ -23,9 +23,13 @@
     <div class="badge big">LWH</div>
     <h1 id="loginTitle">Inventory</h1>
     <p class="muted">Logistics Warehouse, Inc. &middot; Fort Smith, AR</p>
+    <form id="loginForm" onsubmit="return false">
+    <!-- Saved-password managers put the saved name here, not in a search box elsewhere in the app -->
+    <input class="pm-user" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
     <label for="pin">Enter your PIN</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="6 to 8 digits">
-    <button id="loginBtn" class="btn primary wide">Sign in</button>
+    <button id="loginBtn" type="button" class="btn primary wide">Sign in</button>
+    </form>
     <p id="loginMsg" class="msg" role="alert"></p>
   </div>
 </main>
@@ -67,7 +71,7 @@
       <div class="hero-search">
         <label for="dq" class="hero-label">Find anything</label>
         <div class="suggest-wrap">
-          <input id="dq" type="search" autocomplete="off" placeholder="Item #, description, LWH ID, Customer ID, bay, receipt...">
+          <input id="dq" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill placeholder="Item #, description, LWH ID, Customer ID, bay, receipt...">
           <div id="dqSuggest" class="suggest" hidden></div>
         </div>
         <button id="dqBtn" class="btn primary">Search</button>
@@ -151,7 +155,7 @@
     <!-- ============ Items ============ -->
     <section class="panel" id="tab-items" hidden>
       <div class="toolbar">
-        <input id="itemFilter" type="search" placeholder="Filter by item # or description">
+        <input id="itemFilter" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill placeholder="Filter by item # or description">
         <button id="itemPrintBtn" class="btn">Print item barcodes</button>
         <button id="itemExportBtn" class="btn red-outline">Export to Excel</button>
       </div>
@@ -192,7 +196,7 @@
       <p class="info small-note">Up to 92 days per search.</p>
       <div class="tx-totals" id="txTotals"></div>
       <div class="tx-search">
-        <input id="txQ" type="search" placeholder="Find in these transactions: item #, bill-to ref, INV receipt, LWH ID, Customer ID, shipper" aria-label="Find in transactions">
+        <input id="txQ" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill placeholder="Find in these transactions: item #, bill-to ref, INV receipt, LWH ID, Customer ID, shipper" aria-label="Find in transactions">
       </div>
       <div class="seg" id="txSeg">
         <button class="seg-btn active" data-view="loads">Loads</button>
@@ -203,7 +207,7 @@
         <span id="txFilterText"></span>
         <button id="txFilterClear" class="btn small">Clear filter</button>
       </div>
-      <p id="txInfo" class="info"></p>
+      <p class="info"><span id="txInfo"></span> <button id="txQClear" class="btn small" type="button" hidden>Clear search</button></p>
       <div class="table-wrap"><table id="txTable"><thead></thead><tbody></tbody></table></div>
     </section>
 

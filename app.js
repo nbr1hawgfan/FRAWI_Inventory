@@ -417,6 +417,7 @@
     $("txFilter").hidden = !f || S.txView === "partners";
     if (f) $("txFilterText").textContent = `Showing ${f.direction.toLowerCase()} loads for ${f.party}: ${plural(data.loads.length, "load")}, ${plural(data.pallets.length, "pallet")}`;
     const q = $("txQ").value.trim();
+    $("txQClear").hidden = !q;
     const range = `${fmtDate(t.from)} to ${fmtDate(t.to)}` + (q ? ` matching "${q}"` : "");
 
     if (S.txView === "partners") {
@@ -427,7 +428,7 @@
           <td class="r"><strong>${num(r.loads)}</strong></td><td class="r">${num(r.pallets)}</td><td class="r">${num(r.qty)}</td>
           <td>${fmtDate(r.first)}</td><td>${fmtDate(r.last)}</td>
           <td class="bar-cell"><div class="bar ${r.direction === "Inbound" ? "in" : ""}" style="width:${Math.round(r.loads / max * 100)}%"></div></td></tr>`).join("")
-        : `<tr><td class="empty" colspan="8">No loads in this date range.</td></tr>`;
+        : `<tr><td class="empty" colspan="8">No loads ${q ? "match this search" : "in this date range"}.</td></tr>`;
       S.partnerRows = rows;
       const nIn = rows.filter((r) => r.direction === "Inbound").length;
       $("txInfo").textContent = rows.length
@@ -444,7 +445,7 @@
       if (k === "items") return `<td class="wrap">${esc(r[k])}</td>`;
       return cell(k, r);
     }).join("") + "</tr>").join("")
-      : `<tr><td class="empty" colspan="${cols.length}">No ${loads ? "loads" : "pallets"} in this date range.</td></tr>`;
+      : `<tr><td class="empty" colspan="${cols.length}">No ${loads ? "loads" : "pallets"} ${q ? "match this search" : "in this date range"}.</td></tr>`;
     $("txInfo").textContent = rows.length || !q
       ? `${range}: ${plural(rows.length, loads ? "load" : "pallet")}`
       : `${range}: nothing found. Try part of the number, or widen the dates.`;
@@ -602,6 +603,14 @@
   $("txTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-i]"); if (tr && e.key === "Enter") pickParty(tr); });
   $("txFilterClear").onclick = () => { S.party = null; renderTx(); };
   let txTimer = null;
+  $("txQClear").onclick = () => { $("txQ").value = ""; renderTx(); };
+  // Browsers drop saved sign-in names into search boxes, which silently filters the lists.
+  // They skip read-only boxes, so an empty search box stays read-only until someone goes to use it.
+  document.querySelectorAll("input[data-nofill]").forEach((el) => {
+    const lock = () => { if (!el.value) el.readOnly = true; }, unlock = () => { el.readOnly = false; };
+    lock();
+    el.addEventListener("pointerdown", unlock); el.addEventListener("focus", unlock); el.addEventListener("blur", lock);
+  });
   $("txQ").addEventListener("input", () => { clearTimeout(txTimer); txTimer = setTimeout(renderTx, 200); });
   setRange(7);
 
