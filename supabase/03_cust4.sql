@@ -1,0 +1,6 @@
+-- Applied 2026-12-26 as migration cust4_question_app_franklin. Current definitions are in Supabase:
+--   select pg_get_functiondef('public.cust4_app_data(text)'::regprocedure);
+-- cust4_app_data(customer): pallets on hand + saved in/out events (cust_unit_events, last 3 years), service role only.
+-- cust4_usage(customer): last 30 days of people, searches and activity, service role only.
+-- Permanent history for Franklin:
+--   update cust_app_customers set v3 = jsonb_set(v3, '{features}', coalesce(v3->'features','{}') || '{"unit_history": true}') where code = 'FRAWI';

@@ -40,7 +40,8 @@
   async function api(action, payload = {}) {
     let res;
     try {
-      res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "application/json" },
+      res = await fetch(/^cc_/.test(action) && C.apiAuth ? C.apiAuth : C.api, {   // v3 counts know the admin role
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, token: S.token, ...payload }) });
     } catch {
       throw new Error("Can't reach the inventory server. Check your connection and try again.");
@@ -104,6 +105,7 @@
   function signOut(expired) {
     if (S.token && !expired) api("logout").catch(() => {});
     S.token = null; store.clear();
+    if (C.classic) { try { sessionStorage.setItem("fe_msg", expired ? "Your session ended. Sign in again to continue." : ""); } catch { /* ignore */ } location.replace("./"); return; }
     $("app").hidden = true; $("login").hidden = false; closeModal();
     $("loginMsg").textContent = expired ? "Your session ended. Sign in again to continue." : "";
     $("pin").focus();
@@ -624,5 +626,6 @@
   if (saved && saved.token) {
     Object.assign(S, { token: saved.token, name: saved.name, role: saved.role || "customer", features: saved.features || {} });
     openApp();
-  } else { $("login").hidden = false; $("pin").focus(); }
+  } else if (C.classic) location.replace("./");
+  else { $("login").hidden = false; $("pin").focus(); }
 })();

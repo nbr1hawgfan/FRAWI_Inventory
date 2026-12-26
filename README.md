@@ -1,3 +1,16 @@
+# Franklin Electric (FRAWI) Inventory
+
+**3.0.0 (2026-12-26)**: new question-first app in Franklin Electric colors. `index.html` + `franklin.css` + `franklin.js`.
+- **Do we have it?** answers by customer ID, part number, load, bill-to ref, inventory receipt or LWH ID, with each pallet's history.
+- **Here is what we have** (pallets, part numbers, pallet history, Excel), **What shipped**, **Shipping volumes**, **Bay map**.
+- **People and activity** (admin role only): add people, change PINs, turn people off, see sign-ins and searches.
+- **Counts and labels** opens `classic.html`, the 2.x app (cycle counts, barcode sheets, transactions), on the same sign-in.
+- Sign-in and people use the shared `customer-app-v3` function. Data, usage and activity notes use `customer-app-v4` (`supabase/`).
+- Pallet history is kept for good in `cust_unit_events` from 2026-09-28 on (`v3.features.unit_history` for FRAWI).
+- To go back to the old app: revert the 3.0.0 commit.
+
+Everything below describes the 2.x app, now `classic.html`.
+
 # Franklin (FRAWI) Inventory + Cycle Counts - LWH customer PWA
 
 PIN-protected inventory app for Franklin, hosted on GitHub Pages. Same red/black LWH portal look as the

@@ -1,256 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#C41230">
-<meta name="robots" content="noindex, nofollow">
-<title>Inventory</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#014983"><meta name="robots" content="noindex, nofollow"><title>Franklin Electric Inventory</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <script src="config.js"></script>
-</head>
-<body>
-
-<!-- Sign in -->
-<main id="login" class="login" hidden>
-  <div class="login-card">
-    <div class="badge big">LWH</div>
-    <h1 id="loginTitle">Inventory</h1>
-    <p class="muted">Logistics Warehouse, Inc. &middot; Fort Smith, AR</p>
-    <form id="loginForm" onsubmit="return false">
-    <!-- Saved-password managers put the saved name here, not in a search box elsewhere in the app -->
-    <input class="pm-user" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
-    <label for="pin">Enter your PIN</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="6 to 8 digits">
-    <button id="loginBtn" type="button" class="btn primary wide">Sign in</button>
-    </form>
-    <p id="loginMsg" class="msg" role="alert"></p>
-  </div>
+<link rel="stylesheet" href="franklin.css"></head><body>
+<main id="gate" hidden>
+ <div class="art"><div class="brand">Franklin Electric</div>
+  <div style="padding-bottom:26vh"><h1>Your warehouse, answered.</h1><p>See what is in the building, where it sits, and the day anything shipped.</p></div>
+  <svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110C130 50 240 150 400 105S660 40 800 95V300H0Z" fill="#2b75b2"/><path d="M0 180C150 130 280 215 430 165S690 120 800 170V300H0Z" fill="#c9ab7c"/><path d="M0 232C160 190 290 262 450 218S690 180 800 224V300H0Z" fill="#000"/></svg></div>
+ <form id="pinf" autocomplete="off"><h2>Sign in</h2><label for="pin" style="display:block;margin-top:18px">Your PIN</label><input id="pin" inputmode="numeric" maxlength="8" type="password" autocomplete="current-password">
+ <div class="err" id="perr" role="alert"></div><button class="btn" id="pgo">Sign in</button>
+ <p class="note">Everyone has their own PIN. Sign-ins, searches and downloads are recorded under your name.</p>
+ </form>
 </main>
-
-<!-- App -->
+<div id="wait" hidden><b>Loading your inventory</b></div>
 <div id="app" hidden>
-  <header class="masthead">
-    <div class="mast-red">
-      <div class="badge">LWH</div>
-      <div class="mast-text">
-        <h1 id="appTitle">Inventory</h1>
-        <p id="asOf" class="as-of">Logistics Warehouse, Inc.</p>
-      </div>
-    </div>
-    <div class="mast-black">
-      <div class="wx" id="wx" aria-live="polite">
-        <span id="wxTime" class="wx-time"></span>
-        <span id="wxNow" class="wx-now"></span>
-        <span id="wxDay" class="wx-day"></span>
-      </div>
-      <div class="who">
-        <span id="userName"></span><span id="roleTag" class="role-tag" hidden>LWH</span>
-        <button id="logoutBtn" class="link-btn">Sign out</button>
-      </div>
-    </div>
-  </header>
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="dashboard" role="tab">Dashboard</button>
-    <button class="tab" data-tab="inventory" role="tab">Inventory</button>
-    <button class="tab" data-tab="items" role="tab">Items</button>
-    <button class="tab" data-tab="transactions" role="tab">Transactions</button>
-    <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden>Cycle Counts <span id="countsBadge" class="tab-badge" hidden></span></button>
-  </nav>
-
-  <div class="page">
-
-    <!-- ============ Dashboard ============ -->
-    <section class="panel" id="tab-dashboard">
-      <div class="hero-search">
-        <label for="dq" class="hero-label">Find anything</label>
-        <div class="suggest-wrap">
-          <input id="dq" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill placeholder="Item #, description, LWH ID, Customer ID, bay, receipt...">
-          <div id="dqSuggest" class="suggest" hidden></div>
-        </div>
-        <button id="dqBtn" class="btn primary">Search</button>
-      </div>
-      <p class="tips">Paste a list of IDs to look them all up at once. Try <code>bay:E0*</code>, <code>age&gt;180</code>, or "quotes" to keep an item number together.</p>
-
-      <section class="totals" id="totals">
-        <div><span class="num" id="tPallets">-</span><span class="lbl">Pallets on hand</span></div>
-        <div><span class="num" id="tQty">-</span><span class="lbl">Total quantity</span></div>
-        <div><span class="num" id="tItems">-</span><span class="lbl">Item numbers</span></div>
-        <div><span class="num" id="tBays">-</span><span class="lbl">Bays in use</span></div>
-      </section>
-
-      <div class="cards">
-        <article class="card" id="cardCounts" hidden>
-          <h2>Cycle counts</h2>
-          <div id="dashCounts"></div>
-        </article>
-        <article class="card">
-          <h2>Inventory age</h2>
-          <div id="dashAging" class="hbars"></div>
-        </article>
-        <article class="card">
-          <h2>Last 14 days</h2>
-          <div id="dashActivity"></div>
-        </article>
-        <article class="card wide">
-          <div class="card-head">
-            <h2>Top items by pallets</h2>
-            <button class="btn small" data-goto="items">All items</button>
-          </div>
-          <div class="table-wrap short"><table id="dashTop"><thead><tr>
-            <th>Item #</th><th>Description</th><th class="r">Pallets</th><th class="r">Qty</th><th class="r">Bays</th><th class="r">Oldest (days)</th>
-          </tr></thead><tbody></tbody></table></div>
-        </article>
-        <article class="card wide" id="cardLocs" hidden>
-          <h2>By warehouse</h2>
-          <div id="dashLocs" class="hbars"></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ============ Inventory ============ -->
-    <section class="panel" id="tab-inventory" hidden>
-      <div class="toolbar">
-        <div class="suggest-wrap grow">
-          <textarea id="q" rows="1" autocomplete="off" placeholder="Search, or paste a list of IDs, item numbers or bays"></textarea>
-          <div id="qSuggest" class="suggest" hidden></div>
-        </div>
-        <select id="loc" aria-label="Warehouse"><option value="ALL">All warehouses</option></select>
-        <button id="searchBtn" class="btn primary">Search</button>
-        <button id="clearBtn" class="btn">Clear</button>
-      </div>
-      <details class="help">
-        <summary>Search tips</summary>
-        <ul>
-          <li><strong>Several words</strong> must all match: <code>volute 12x8</code></li>
-          <li><strong>Paste a list</strong> of LWH IDs, Customer IDs, INV receipts, item numbers or bays (one per line, or separated by spaces or commas). Anything not found is listed.</li>
-          <li><strong>Field filters:</strong> <code>item:</code> <code>bay:</code> <code>id:</code> (LWH ID) <code>cust:</code> (Customer ID) <code>rcv:</code> (INV receipt) <code>ref:</code> <code>lot:</code> <code>desc:</code></li>
-          <li><strong>Wildcards:</strong> <code>bay:E0*</code> finds bays E01 to E09. <strong>Age:</strong> <code>age&gt;180</code> or <code>age&lt;30</code> (days)</li>
-          <li><strong>Quotes</strong> keep an item number with spaces together: <code>"SPHFGS6 000 X"</code></li>
-        </ul>
-      </details>
-      <div id="notFound" class="filter-bar warn" hidden></div>
-      <div class="result-bar">
-        <p id="invInfo" class="info"></p>
-        <div class="result-actions">
-          <button id="countTheseBtn" class="btn" hidden>Request a count of these</button>
-          <button id="printPalletsBtn" class="btn">Print barcodes</button>
-          <button id="exportBtn" class="btn red-outline">Export to Excel</button>
-        </div>
-      </div>
-      <div class="table-wrap"><table id="invTable"><thead></thead><tbody></tbody></table></div>
-      <div class="pager">
-        <button id="prevBtn" class="btn">Previous</button>
-        <span id="pageInfo"></span>
-        <button id="nextBtn" class="btn">Next</button>
-      </div>
-    </section>
-
-    <!-- ============ Items ============ -->
-    <section class="panel" id="tab-items" hidden>
-      <div class="toolbar">
-        <input id="itemFilter" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill placeholder="Filter by item # or description">
-        <button id="itemPrintBtn" class="btn">Print item barcodes</button>
-        <button id="itemExportBtn" class="btn red-outline">Export to Excel</button>
-      </div>
-      <p id="itemInfo" class="info"></p>
-      <div class="table-wrap"><table id="itemTable">
-        <thead><tr>
-          <th data-sort="item_number">Item #</th>
-          <th data-sort="description">Item Description</th>
-          <th data-sort="pallets" class="r">Pallets</th>
-          <th data-sort="qty" class="r">Qty</th>
-          <th data-sort="bays" class="r">Bays</th>
-          <th data-sort="oldest">Oldest Received</th>
-          <th data-sort="max_age" class="r">Oldest Age (Days)</th>
-          <th></th>
-        </tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <!-- ============ Transactions ============ -->
-    <section class="panel" id="tab-transactions" hidden>
-      <div class="toolbar">
-        <label class="inline">From <input id="txFrom" type="date"></label>
-        <label class="inline">To <input id="txTo" type="date"></label>
-        <select id="txDir" aria-label="Direction">
-          <option value="ALL">Inbound and outbound</option>
-          <option value="Inbound">Inbound only</option>
-          <option value="Outbound">Outbound only</option>
-        </select>
-        <button id="txBtn" class="btn primary">Show</button>
-        <button id="txExportBtn" class="btn red-outline">Export to Excel</button>
-      </div>
-      <div class="quick">
-        <button class="chip" data-days="0">Today</button>
-        <button class="chip" data-days="1">Yesterday</button>
-        <button class="chip" data-days="7">Last 7 days</button>
-        <button class="chip" data-days="30">Last 30 days</button>
-        <button class="chip" data-days="90">Last 90 days</button>
-      </div>
-      <p class="info small-note">Up to 92 days per search.</p>
-      <div class="tx-totals" id="txTotals"></div>
-      <div class="tx-search">
-        <input id="txQ" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill placeholder="Find in these transactions: item #, bill-to ref, INV receipt, LWH ID, Customer ID, shipper" aria-label="Find in transactions">
-      </div>
-      <div class="seg" id="txSeg">
-        <button class="seg-btn active" data-view="loads">Loads</button>
-        <button class="seg-btn" data-view="pallets">Pallets</button>
-        <button class="seg-btn" data-view="partners">By shipper</button>
-      </div>
-      <div id="txFilter" class="filter-bar" hidden>
-        <span id="txFilterText"></span>
-        <button id="txFilterClear" class="btn small">Clear filter</button>
-      </div>
-      <p class="info"><span id="txInfo"></span> <button id="txQClear" class="btn small" type="button" hidden>Clear search</button></p>
-      <div class="table-wrap"><table id="txTable"><thead></thead><tbody></tbody></table></div>
-    </section>
-
-    <!-- ============ Cycle counts ============ -->
-    <section class="panel" id="tab-counts" hidden>
-      <div id="ccListView">
-        <div class="cc-top">
-          <div class="seg" id="ccSeg">
-            <button class="seg-btn active" data-which="open">Open</button>
-            <button class="seg-btn" data-which="closed">Completed</button>
-            <button class="seg-btn" data-which="schedules">Schedules</button>
-          </div>
-          <div class="cc-actions"><button id="ccBayLabelsBtn" class="btn">Print bay barcodes</button>
-          <button id="ccNewBtn" class="btn primary">Request a count</button></div>
-        </div>
-        <p id="ccInfo" class="info"></p>
-        <div id="ccList" class="cc-list"></div>
-        <div id="ccSchedules" hidden></div>
-      </div>
-      <div id="ccDetail" hidden></div>
-    </section>
-  </div>
-  <footer class="foot">Logistics Warehouse, Inc. &middot; Questions about your inventory? Contact your LWH representative.</footer>
-</div>
-
-<!-- Dialog (count requests, schedules, confirmations) -->
-<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-card">
-    <div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="x-btn" aria-label="Close">&times;</button></div>
-    <div id="modalBody" class="modal-body"></div>
-    <div id="modalFoot" class="modal-foot"></div>
-  </div>
-</div>
-
-<div id="toast" class="toast" hidden role="status"></div>
-<div id="printArea" aria-hidden="true"></div>
-<div id="busy" class="busy" hidden><div class="spinner"></div><span id="busyText">Loading</span></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.12.3/JsBarcode.all.min.js"></script>
-<script src="app.js"></script>
-<script src="counts.js"></script>
-<script src="print.js"></script>
+ <header><div class="top"><div class="slash"></div><div class="brand">Franklin Electric</div><div class="who"><span id="hw"></span><span id="me"></span><button id="out">Sign out</button></div></div></header>
+ <nav aria-label="Main"><div class="in" id="nav"></div></nav>
+ <section id="ask"><div class="hero"><div class="wrap"><h1>Do we still have it?</h1>
+  <form class="q" id="qf"><textarea id="q" aria-label="Customer ID, part number or load number" placeholder="Customer ID, part, load, receipt or bill-to ref"></textarea><button class="btn">Find out</button></form>
+  <div class="ex" id="ex"></div></div></div>
+  <div id="answer" aria-live="polite"></div><div class="wx" id="wx"><div class="wrap"><div>Fort Smith weather is not available right now.</div></div></div>
+  <div class="wrap sec"><div class="lvl"><div><h2 id="lt"></h2><p class="note" id="ls"></p><button class="btn" data-go="items" style="margin-bottom:14px">See the inventory list</button><svg id="lv" role="img" aria-label="Pallets in the building by day"></svg><p class="key"><span><i style="background:#014983"></i>Pallets in the building</span><span><i style="background:#2b75b2"></i>Arrived</span><span><i style="background:#c9ab7c"></i>Shipped</span></p></div>
+  <div class="last"><h3>Last loads out</h3><div id="lastl" style="margin-top:12px"></div><button class="link" data-go="shipped">See every ship day</button></div></div></div></section>
+ <section id="shipped" hidden><div class="wrap sec"><div class="head"><div><h2>What shipped, and when</h2><p class="note" style="margin:8px 0 0">The number on each day is pallets shipped. Pick a day to see the loads.</p></div><input class="f" id="sf" aria-label="Show ship days for one part" placeholder="Show ship days for one part"></div><div class="mnav"><button class="btn2" id="mprev">Earlier months</button><button class="btn2" id="mnext">Later months</button></div>
+  <div class="months" id="months"></div><div id="day"></div></div></section>
+ <section id="map" hidden><div class="wrap sec"><div class="head"><div><h2>Bay map</h2><p class="note" id="maps" style="margin:8px 0 0"></p><p class="note" style="margin:0">Arranged by bay name, not to scale.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"><input class="f" id="mf" aria-label="Find a part on the map" placeholder="Customer ID or part number"><div class="seg" id="mc"><button data-m="p" aria-pressed="true">By pallets</button><button data-m="a" aria-pressed="false">By age</button></div></div></div>
+  <p class="key" id="mk"></p><div class="mapwrap"><div class="scroll"><div class="mapgrid" id="mg"></div></div><div id="bay"></div></div></div></section>
+ <section id="vol" hidden><div class="wrap sec"><div class="head"><div><h2 id="vt"></h2><p class="note" id="vs" style="margin:8px 0 0"></p></div><div style="display:flex;gap:12px;flex-wrap:wrap"><div class="seg" id="vm"><button data-m="n" aria-pressed="true">Pallets</button><button data-m="q" aria-pressed="false">Qty</button></div><button class="btn2" id="vx">Download to Excel</button></div></div>
+  <div class="scroll" style="padding-top:12px"><div class="wk" id="wk"></div></div><p class="key"><span><i style="background:#c9ab7c"></i>Shipped</span><span><i style="background:#2b75b2"></i>Arrived</span><span class="note">Week starting Monday</span></p>
+  <h2 style="margin:34px 0 10px">Parts that ship the most</h2><div class="scroll"><table id="vp"></table></div></div></section>
+ <section id="items" hidden><div class="wrap sec"><div class="head"><div><h2>Here is what we have</h2><p class="note" id="it" style="margin:8px 0 0"></p></div><button class="btn" id="ix">Download to Excel</button></div>
+  <div class="age" id="ag" aria-label="Filter by days on hand"></div>
+  <div class="head" style="margin:20px 0 14px;justify-content:flex-start"><input class="f" id="if" style="width:460px" aria-label="Search the inventory list" placeholder="Search any number on the pallet"><div class="seg" id="iv"><button data-m="p" aria-pressed="true">Every pallet</button><button data-m="i" aria-pressed="false">By part number</button><button data-m="h" aria-pressed="false">Pallet history</button></div></div>
+  <div class="scroll"><table id="itb"></table></div><button class="btn2" id="more" style="margin-top:16px">Show more</button></div></section>
+ <section id="usage" hidden><div class="wrap sec"><h2>People and activity</h2><h3 style="margin:22px 0 4px">Who can sign in</h3><p class="note" style="margin:0 0 8px">Only admins see this page.</p><div class="scroll"><table id="pt"></table></div>
+ <form id="pa" class="add" autocomplete="off"><label>Name<input class="f" id="pn" maxlength="40"></label><label>Access<select class="f" id="pc"><option value="customer">Customer</option><option value="lwh">Logistics Warehouse</option><option value="admin">Admin</option></select></label><label>6-digit PIN<input class="f" id="pp" inputmode="numeric" maxlength="6"></label><button type="button" class="btn2" id="pr">Pick one for me</button><button class="btn">Add person</button></form><div class="err" id="pe" role="alert"></div><h3 style="margin-top:26px">How it is being used</h3><div class="use"><div><h3>People, last 30 days</h3><div id="ub"></div><h3 style="margin-top:30px">Asked about most</h3><div id="ua"></div></div><div><h3>Activity</h3><div class="scroll"><table id="ul"></table></div></div></div></div></section>
+ <footer><div class="wrap"><span id="asof"></span> <button class="link" id="ref" style="color:#fff">Refresh</button><br>Storage and handling by Logistics Warehouse, Inc., Fort Smith, Arkansas.</div></footer>
+</div><div id="toast" role="status" hidden></div>
+<script src="franklin.js"></script>
 <!-- LWH-USAGE-START: anonymous app-usage ping (see hub.logisticswarehouse.net/usage/) -->
 <script>
 (function () {
@@ -285,6 +73,4 @@
   window.addEventListener('online', flush);
 })();
 </script>
-<!-- LWH-USAGE-END -->
-</body>
-</html>
+<!-- LWH-USAGE-END --></body></html>
