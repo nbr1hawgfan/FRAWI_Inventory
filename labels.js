@@ -19,7 +19,8 @@
       ${r.tag ? "" : '<div class="t46-note">No customer ID on file: the large barcode is the LWH ID</div>'}
       <div class="t46-row"><div class="t46-small">${r.tag ? `${bc(r.id)}<div>LWH ID ${esc(r.id)}</div>` : ""}</div><div class="t46-bay">Bay<b>${esc(r.bay)}</b></div></div>
       <div class="t46-part"><div class="t46-lab">PART NUMBER</div>${bc(r.item)}<div>${esc(r.item)}</div></div>
-      ${grid([["Description", same(r.desc, r.item) ? "" : r.desc], ["Qty", num(r.qty)], ["Date received", day(r.rec)], ["Bill-to ref", r.ref], ["Inv receipt", r.rc]])}${foot(r.wh)}</div>`;
+      <div class="t46-qty"><div>Qty<b>${num(r.qty)}</b></div>${bc(String(Number(r.qty) || 0))}</div>
+      ${grid([["Description", same(r.desc, r.item) ? "" : r.desc], ["Date received", day(r.rec)], ["Bill-to ref", r.ref], ["Inv receipt", r.rc]])}${foot(r.wh)}</div>`;
   };
   const part = (r) => `<div class="t46">${head()}<div class="t46-lab">PART NUMBER</div><div class="t46-name" style="font-size:${fit(r.item, 40, 365)}pt;white-space:pre">${esc(r.item)}</div>${bc(r.item, "t46-mid")}
       <div style="height:.2in"></div>${grid([["Description", same(r.desc, r.item) ? "" : r.desc], ["Pallets", num(r.n)], ["Qty", num(r.qty)], ["Bays", num(r.bays)]])}${foot()}</div>`;

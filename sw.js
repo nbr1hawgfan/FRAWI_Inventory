@@ -1,5 +1,5 @@
 /* Caches the app shell only. Inventory and count data always come live from the server. */
-const CACHE = "franklin-v3.2.0";
+const CACHE = "franklin-v3.2.1";
 const SHELL = ["./", "index.html", "franklin.css", "franklin.js", "fonts/sofia-sans-condensed.woff2", "fonts/sofia-sans-semi-condensed.woff2",
                "labels.js", "labels.css", "vendor/JsBarcode.all.min.js", "counts.html", "counts.css", "counts-page.js", "styles.css", "app.js", "counts.js", "print.js", "config.js", "manifest.json",
                "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
