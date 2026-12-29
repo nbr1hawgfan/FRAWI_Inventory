@@ -1,5 +1,15 @@
 # Franklin Electric (FRAWI) Inventory
 
+**3.4.0 (2026-12-29)**: Paperwork tab, and a Load paperwork button on ship days, load answers and pallet history. Outbound only.
+  - `powershell/Paperwork` runs on APP02 (`C:\LWHCompanion\FranklinPaperwork`, every 10 minutes). It reads `S:\billing\~~Warehouse Scan Folders\~~~ 5th Street Paperwork`,
+    never changes it, and copies scans since January 1, 2026 to the private bucket `cust-bols` under `FRAWI/paper/`. Double-click `Install-on-APP02.cmd` to set it up; safe to run again.
+  - `Load-FranklinHistory.ps1` (run once by the installer) brings Franklin's loads back to January 1, 2026 into `cust_unit_events`.
+  - A scan finds its load by FS / freight bill number, then ship date + trailer, then trailer alone if only one load fits. Rules: `cust_paper_parse` and `cust_paper_rows` in `supabase/04_paperwork.sql`.
+  - Never copied: inbound, ACC / charge sheets, cancelled, tag corrections. Unclear names wait under "Scans that need a load" (LWH and admin only).
+  - A revised scan replaces the original only when it is about as big; a small one is just a new top page, so both show.
+  - Customer logins see nothing until an admin presses **Show it to Franklin** at the bottom of the Paperwork tab.
+  - Function: `customer-paperwork`. Tables: `cust_paper`, `cust_paper_settings`.
+
 **3.3.0 (2026-12-29)**: People works and looks like the Nissan app: Add a person, Change PIN (typed twice, never shown), Name and access, Turn off / Turn on.
   Delete shows once someone is turned off.
 

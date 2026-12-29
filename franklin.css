@@ -128,3 +128,5 @@ footer{background:#000;color:#fff;margin-top:40px;padding:20px 0;font-size:15px}
 /* people pop-ups, same as the Nissan app */
 .acts{display:flex;flex-wrap:wrap;gap:2px 20px}#pt .gone{color:var(--mut)}#pt td{vertical-align:middle}
 dialog{border:0;border-top:8px solid var(--blue);padding:24px;width:min(460px,calc(100vw - 32px));color:var(--ink);box-shadow:0 24px 70px #0007}dialog::backdrop{background:#0b1d2eb3}#dlgB{margin:14px 0;display:grid;gap:12px}#dlgB p{margin:0}#dlgB label{display:grid;gap:4px;font-weight:600}#dlgB input,#dlgB select{height:48px;border:1.5px solid var(--char);padding:0 12px;background:#fff;font-weight:400;width:100%}#dlgF{display:flex;gap:10px;justify-content:flex-end}
+#pst{margin-top:48px;padding-top:28px;border-top:3px solid #014983}#pst p .btn,#pst p .btn2{margin-left:10px}.pap{margin:4px 0}#pq{max-width:100%}
+@media(max-width:640px){#ptb th:nth-child(4),#ptb td:nth-child(4),#ptb th:nth-child(5),#ptb td:nth-child(5){display:none}#ptb td:first-child{white-space:nowrap}#ptb .acts{gap:8px 14px}}

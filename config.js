@@ -8,6 +8,7 @@ window.APP_CONFIG = {
   fileBase: "Franklin",                     // Excel file names start with this
   apiAuth: "https://tjivcqxnkftujceumdtx.supabase.co/functions/v1/customer-app-v3",   // sign-in, sign-out, people and PINs
   apiData: "https://tjivcqxnkftujceumdtx.supabase.co/functions/v1/customer-app-v4",   // inventory, history, usage
+  apiPaper: "https://tjivcqxnkftujceumdtx.supabase.co/functions/v1/customer-paperwork", // scanned BOLs and vendor paperwork
   api: "https://tjivcqxnkftujceumdtx.supabase.co/functions/v1/customer-app",          // counts.html only
   label: { from: "Logistics Warehouse, Inc.", account: "1019 Logistics account", customer: "FRANKLIN ELECTRIC" },   // 4x6 labels
   classic: true,                            // show the "Counts and labels" link
