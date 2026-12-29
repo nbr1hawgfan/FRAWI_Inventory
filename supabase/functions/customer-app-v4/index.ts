@@ -9,7 +9,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED = ["https://nbr1hawgfan.github.io", "https://franklin.logisticswarehouse.net"];
-const KINDS: Record<string, string> = { ask: "Asked about ", bay: "Opened bay ", day: "Looked at shipments for ", file: "Downloaded ", label: "Printed " };
+const KINDS: Record<string, string> = { ask: "Asked about ", bay: "Opened bay ", day: "Looked at shipments for ", file: "Downloaded ", label: "Printed ", miss: "Asked, not understood: " };
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 function reply(body: unknown, status: number, origin: string | null) {

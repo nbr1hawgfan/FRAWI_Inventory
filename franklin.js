@@ -1,5 +1,5 @@
 'use strict';
-/* Franklin Electric question-first inventory app. Sign-in and people: customer-app-v3. Data, usage, activity notes: customer-app-v4. Load paperwork: customer-paperwork.
+/* Franklin Electric question-first inventory app. Sign-in and people: customer-app-v3. Data, usage, activity notes: customer-app-v4. Load paperwork: customer-paperwork. Plain-English questions: questions.js.
    Cycle counts and barcode labels live in counts.html and share the same sign-in. */
 const CFG=window.APP_CONFIG,KEY='custapp_'+CFG.customer,$=i=>document.getElementById(i);
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}},clear(){try{localStorage.removeItem(KEY)}catch{}}};
@@ -74,17 +74,25 @@ const mrow=q=>{const r=find(q);let c='nf',w='Not here',m='No shipment since '+fd
  if(r.kind=='arr'){c='';w='Arrived';m=`${ds(r.p[0].arr)}, ${pl(r.p.length)}`}else if(r.kind=='load'){c='no';w='Shipped';m=`${ds(r.o[0].date)}, ${pl(r.o.length)}`}else if(r.kind=='many'){c='';w=r.its.length+' parts';m='Pick to see them'}
  else if(r.i?.length){c='';w='Yes';m=`${pl(r.i.length)}, qty ${nf(sum(r.i,x=>x.qty))}${r.i.length==1?', bay '+esc(r.i[0].bay):''}`}else if(r.o?.length){const d=days(r.o)[0];c='no';w='No';m=`Last shipped ${ds(d.date)} on load ${esc(d.ref)}`}
  const x=(r.i&&r.i[0])||(r.o&&r.o[0]);return `<button class="row" data-ask="${esc(q)}"><span class="tag ${c}">${w}</span><span class="i"><b>${esc(q)}</b>${x&&r.kind=='item'&&nd(x)?'<br>'+esc(nd(x)):''}</span><span class="m">${m}</span></button>`};
-const ask=(q,quiet)=>{q=q.trim();const parts=[...new Set(q.split(/[\n,;\t]+/).map(s=>s.trim()).filter(Boolean))];if(!parts.length){$('answer').innerHTML='';return}
+const known4=q=>{const r=find(q);return r&&['pal','load','arr','item'].includes(r.kind)};let XANS=null;
+const said=a=>{const t=document.createElement('div');t.innerHTML=(a.l&&a.w!='Hmm'?a.w+'. ':/^[\d.,]+$/.test(a.w)?a.w+' ':'')+esc(a.s)+' '+esc(a.p||'');copyText=t.textContent.trim()+' (Inventory as of '+fd(TODAY)+')';XANS=a.x||null;
+ return `<div class="ans"><div class="ver ${a.c||''}"><div class="w${a.l?' lng':''}">${esc(a.w)}</div><div class="s">${esc(a.s)}</div><div>${esc(a.p||'')}</div>${a.w=='Hmm'?'':'<button class="btn2" data-copy>Copy this answer</button>'}</div><div class="ev">${a.ev||''}${XANS?'<div><button class="btn2" data-xans>Download this to Excel</button></div>':''}</div></div>`};
+const land=()=>$('answer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:innerWidth<860?'start':'nearest'});
+const ask=(q,quiet)=>{q=q.trim();
+ /* a number we know is always looked up as before; anything that reads like a question goes to questions.js */
+ const whole=q.replace(/[?!.]+$/,'').trim();if(whole&&(/\s/.test(whole)||/^(help|paperwork|bols?|yesterday|today)$/i.test(whole))&&!known4(whole)&&(QA.looks(whole)||!/[\n,;\t]/.test(whole))){let a=null;try{a=QA.read(whole)}catch(e){console.error(e)}
+  if(a&&a.find)q=a.find;else if(a||(QA.looks(whole)&&!whole.split(/[\n,;\t]+/).some(s=>known4(s.trim())))){$('q').value=q;$('answer').innerHTML=said(a||QA.unsure());if(!quiet){a?track('Asked about '+whole):api({action:'note',kind:'miss',what:whole}).catch(()=>{});land()}return}}
+ const parts=[...new Set(q.split(/[\n,;\t]+/).map(s=>s.trim()).filter(Boolean))];if(!parts.length){$('answer').innerHTML='';return}
  $('q').value=parts.join(', ');let h;const r=parts.length==1?find(parts[0]):null;
  if(r&&r.kind!='many')h=verdict(r);else{const l=r?r.its:parts;h=`<div class="wrap sec multi" style="padding-bottom:0"><h2 style="margin-bottom:16px">${r?`${nf(l.length)} parts match "${esc(parts[0])}"`:`Answers for ${l.length} numbers`}</h2>${l.slice(0,40).map(mrow).join('')}${l.length>40?'<p class="note">Showing the first 40. Add more of the number to narrow it down.</p>':''}</div>`}
- $('answer').innerHTML=h;if(!quiet){track('Asked about '+(parts.length>3?parts.length+' numbers':parts.join(', ')));$('answer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:innerWidth<860?'start':'nearest'})}};
+ $('answer').innerHTML=h;if(!quiet){track('Asked about '+(parts.length>3?parts.length+' numbers':parts.join(', ')));land()}};
 $('qf').onsubmit=e=>{e.preventDefault();ask($('q').value)};$('q').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();ask(e.target.value)}};
 $('q').onpaste=e=>{const t=e.clipboardData.getData('text');if(/\n/.test(t.trim())){e.preventDefault();ask(t)}};
-if(innerWidth<860)$('q').placeholder='Customer ID or part number';
+if(innerWidth<860)$('q').placeholder='Ask, or enter a number';
 {const by=[...group(inv,x=>x.item)].sort((a,b)=>b[1].length-a[1].length),onh=new Set(inv.map(x=>x.item)),gone=[...out].reverse().find(x=>x.item&&!onh.has(x.item)),aft=[...inv].reverse().find(x=>/^514AFT/i.test(x.tag))||inv[inv.length-1],E=[];
  if(by[0])E.push([by[0][0]]);if(gone)E.push([gone.item]);if(out.length)E.push([out[out.length-1].tag]);if(aft)E.push([aft.tag]);if(by.length>3)E.push([[...by.slice(0,3).map(x=>x[0]),gone?.item].filter(Boolean).join(', '),'Several at once']);
- $('ex').innerHTML='<span>Try</span>'+E.filter(x=>x[0]).map(([q,l])=>`<button data-ask="${esc(q)}">${esc(l||q)}</button>`).join('')}
-/* pallet table */
+ $('ex').innerHTML='<span>Look up</span>'+E.filter(x=>x[0]).map(([q,l])=>`<button data-ask="${esc(q)}">${esc(l||q)}</button>`).join('')}
+/* pallet table (also used by questions.js) */
 const ptable=a=>`<div class="scroll"><table><tr><th>Customer ID</th><th>Part number</th><th>Description</th><th class="n">Qty</th></tr>${a.map(x=>`<tr><td><button class="link" data-ask="${esc(x.tag)}">${esc(x.tag)}</button></td><td><button class="link" data-ask="${esc(x.item)}">${esc(x.item)}</button></td><td>${esc(nd(x))}</td><td class="n">${nf(x.qty)}</td></tr>`).join('')}</table></div>`;
 /* level */
 const VS=(()=>{const d=D(TODAY);d.setDate(d.getDate()-(d.getDay()+6)%7-84);const v=iso(d);return v>START?v:START})(),outW=out.filter(t=>t.date>=VS);
@@ -99,6 +107,9 @@ addEventListener('resize',()=>{if(!$('app').hidden&&!$('ask').hidden)level()});
 const loads=days(out);$('lastl').innerHTML=loads.slice(0,5).map(s=>`<button class="ship" data-day="${s.date}"><span><b>${ds(s.date)}</b><br>Load ${esc(s.ref)}</span><span>${pl(s.n)}</span></button>`).join('');
 /* shipped */
 let sel=loads[0]?.date||TODAY,sq='';
+const QA=window.startQuestions({inv,out,tx,fix,esc,nf,pl,sum,group,norm,nd,fd,dl,ds,D,iso,age,TODAY,START,LD,ptable,paperB,papers:()=>PP,bays:group(inv,x=>x.bay),days,tc});
+QA.mic($('mic'),$('q'),t=>ask(t),toast);
+const tryQ=()=>{const l=PP.papers.find(p=>p[2]);$('exq').innerHTML='<span>Or ask</span>'+[...QA.TRY,...(l?['Show me the paperwork for '+l[2]]:[])].map(t=>`<button data-ask="${esc(t)}">${esc(t)}</button>`).join('')};tryQ();
 let mo=0;const seek=()=>{const a=D(TODAY),b=D(sel);mo=Math.max(0,Math.floor(((a.getFullYear()-b.getFullYear())*12+a.getMonth()-b.getMonth())/3))};
 $('mprev').onclick=()=>{mo++;shipped()};$('mnext').onclick=()=>{mo--;shipped()};
 const shipped=()=>{const n=norm(sq),o=n?out.filter(x=>norm([x.item,x.desc,x.tag,x.ref].join(' ')).includes(n)):out,g=group(o,x=>x.date),mx=Math.max(1,...[...g.values()].map(a=>a.length));
@@ -211,10 +222,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if('classic' in d)location.href='counts.html';else if(d.go)go(d.go);else if(d.paper)openPaper(d.paper,d.dl);else if(d.pfix)fixPaper(d.pfix);else if(d.pon){const y=d.pon=='1',set=async()=>{try{await paperDo({action:'enable',on:y});shut();toast(y?'Franklin can see the paperwork now.':'Hidden from Franklin.')}catch(e){$('fe').textContent=e.message}};pop(y?'Show the paperwork to Franklin?':'Hide the paperwork from Franklin?',`<p>${y?'Everyone with a customer login will see the Paperwork tab and the paperwork on each load. Charge sheets, cancelled loads and scans that need a load stay hidden.':'Customer logins stop seeing it right away.'}</p>${errF}`,[['Cancel'],[y?'Show it':'Hide it',set,1]])}else if(d.xh){const T=d.xh.split('|');xh(hist.filter(h=>T.includes(h.tag)),`Franklin history ${T[0].replace(/[^\w-]/g,'')}.xlsx`)}else if(d.lab){const v=d.v.split('|');d.lab=='bayname'?Labels.bays([{bay:d.v,wh:(bays.get(d.v)||inv)[0]?.wh}]):Labels.pallets(inv.filter(x=>d.lab=='tag'?v.includes(x.tag):d.lab=='item'?x.item==d.v:x.bay==d.v))}else if(d.histq){$('if').value=d.histq;$('iv').querySelector('[data-m=h]').click();go('items')}else if(d.bk){bk=bk==+d.bk?-1:+d.bk;lim=50;itemsV()}else if(d.so){so=so.k==d.so?{k:d.so,d:-so.d}:{k:d.so,d:COL[vw].find(c=>c[0]==d.so)[2]?-1:1};itemsV()}else if(d.ask){go('ask');ask(d.ask)}else if(d.bay){if($('map').hidden){mq='';$('mf').value='';go('map')}bay(d.bay);$('bay').scrollIntoView({block:'nearest'})}
  else if(d.mapq){mq=d.mapq;$('mf').value=mq;sb='';$('bay').innerHTML='';map();go('map')}else if(d.shipq){sq=d.shipq;$('sf').value=sq;sel=out.filter(x=>x.item==sq).map(x=>x.date).sort().pop();seek();shipped();go('shipped')}
  else if(d.day){sel=d.day;seek();const cal=!$('shipped').hidden;if(!cal){sq='';$('sf').value='';}shipped();if(!cal)go('shipped');$('day').scrollIntoView({block:'start'});track('Looked at '+fd(sel))}
- else if('copy' in d)copy(copyText);else if('copyday' in d){const a=dayRows();copy(`Shipped ${dl(sel)}: ${pl(a.length)}\n`+a.map(x=>`Load ${x.ref}  Customer ID ${x.tag}  Part ${x.item}  Qty ${x.qty}`).join('\n'))}
+ else if('copy' in d)copy(copyText);else if('xans' in d){if(XANS){xlsx(XANS[0].slice(0,90)+(/\d{4}-\d\d-\d\d$/.test(XANS[0])?'':' '+TODAY)+'.xlsx',XANS[1]);track('Downloaded '+XANS[0])}}else if('copyday' in d){const a=dayRows();copy(`Shipped ${dl(sel)}: ${pl(a.length)}\n`+a.map(x=>`Load ${x.ref}  Customer ID ${x.tag}  Part ${x.item}  Qty ${x.qty}`).join('\n'))}
  else if('xday' in d){xlsx(`Franklin shipped ${sel}.xlsx`,[['Ship date','Load','Customer ID','Part number','Description','Qty'],...dayRows().map(x=>[x.date,x.ref,x.tag,x.item,nd(x),x.qty])]);track('Downloaded '+fd(sel,{month:'short',day:'numeric'})+' shipments')}});
 const goHash=()=>{const h=location.hash.slice(1);return TABS[h]&&(h!='usage'||me.t=='admin')&&(h!='paper'||PP.on)?h:'ask'},wantPaper=location.hash=='#paper';nav();shipped();map();itemsV();volV();go(goHash());
-if(CFG.apiPaper)loadPapers().then(()=>{if(!PP.on)return;const cur=Object.keys(TABS).find(k=>!$(k).hidden);nav();for(const b of $('nav').querySelectorAll('button'))if(b.dataset.go==cur)b.setAttribute('aria-current','page');shipped();if(wantPaper&&cur=='ask'&&!$('answer').innerHTML)go('paper')}).catch(e=>console.error(e));
+if(CFG.apiPaper)loadPapers().then(()=>{if(!PP.on)return;const cur=Object.keys(TABS).find(k=>!$(k).hidden);nav();for(const b of $('nav').querySelectorAll('button'))if(b.dataset.go==cur)b.setAttribute('aria-current','page');shipped();tryQ();if(wantPaper&&cur=='ask'&&!$('answer').innerHTML)go('paper')}).catch(e=>console.error(e));
 };
 {let m='';try{m=sessionStorage.getItem('fe_msg')||'';sessionStorage.removeItem('fe_msg')}catch{}const v=store.get();if(v&&v.token){TOKEN=v.token;start()}else{$('gate').hidden=false;$('perr').textContent=m;$('pin').focus()}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

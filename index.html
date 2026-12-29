@@ -18,8 +18,8 @@
  <header><div class="top"><div class="slash"></div><div class="brand">Franklin Electric</div><div class="who"><span id="hw"></span><span id="me"></span><button id="out">Sign out</button></div></div></header>
  <nav aria-label="Main"><div class="in" id="nav"></div></nav>
  <section id="ask"><div class="hero"><div class="wrap"><h1>Do we still have it?</h1>
-  <form class="q" id="qf"><textarea id="q" aria-label="Customer ID, part number or load number" placeholder="Customer ID, part, load, receipt or bill-to ref"></textarea><button class="btn">Find out</button></form>
-  <div class="ex" id="ex"></div></div></div>
+  <form class="q" id="qf"><textarea id="q" aria-label="Ask a question, or enter a Customer ID, part or load number" placeholder="Ask a question, or enter any ID, part or load"></textarea><button type="button" id="mic" aria-pressed="false" hidden>Speak</button><button class="btn">Find out</button></form>
+  <div class="ex" id="ex"></div><div class="ex" id="exq"></div></div></div>
   <div id="answer" aria-live="polite"></div><div class="wx" id="wx"><div class="wrap"><div>Fort Smith weather is not available right now.</div></div></div>
   <div class="wrap sec"><div class="lvl"><div><h2 id="lt"></h2><p class="note" id="ls"></p><button class="btn" data-go="items" style="margin-bottom:14px">See the inventory list</button><svg id="lv" role="img" aria-label="Pallets in the building by day"></svg><p class="key"><span><i style="background:#014983"></i>Pallets in the building</span><span><i style="background:#2b75b2"></i>Arrived</span><span><i style="background:#c9ab7c"></i>Shipped</span></p></div>
   <div class="last"><h3>Last loads out</h3><div id="lastl" style="margin-top:12px"></div><button class="link" data-go="shipped">See every ship day</button></div></div></div></section>
@@ -42,6 +42,7 @@
 <dialog id="dlg" aria-labelledby="dlgT"><h3 id="dlgT"></h3><div id="dlgB"></div><div id="dlgF"></div></dialog>
 <script src="vendor/JsBarcode.all.min.js"></script>
 <script src="labels.js"></script>
+<script src="questions.js"></script>
 <script src="franklin.js"></script>
 <!-- LWH-USAGE-START: anonymous app-usage ping (see hub.logisticswarehouse.net/usage/) -->
 <script>

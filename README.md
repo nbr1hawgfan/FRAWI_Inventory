@@ -1,5 +1,11 @@
 # Franklin Electric (FRAWI) Inventory
 
+**3.5.0 (2026-12-29)**: the search box answers plain-English questions (`questions.js`), such as "What shipped last week?" or "What has been here over a year?".
+  - Numbers are looked up first, exactly as before; only what isn't a number is read as a question. It is keyword reading, no AI, and every answer is counted from the loaded data.
+  - Knows dates (last week, in June, June to August, the 17th, holidays), parts, bays, trailers, loads, age, top parts, averages and paperwork.
+  - Speak button where the browser supports it. Lists can be downloaded to Excel.
+  - Questions it can't read are logged as "Asked, not understood" under People and activity, so they can be added.
+
 **3.4.0 (2026-12-29)**: Paperwork tab, and a Load paperwork button on ship days, load answers and pallet history. Outbound only.
   - `powershell/Paperwork` runs on APP02 (`C:\LWHCompanion\FranklinPaperwork`, every 10 minutes). It reads `S:\billing\~~Warehouse Scan Folders\~~~ 5th Street Paperwork`,
     never changes it, and copies scans since January 1, 2026 to the private bucket `cust-bols` under `FRAWI/paper/`. Double-click `Install-on-APP02.cmd` to set it up; safe to run again.
