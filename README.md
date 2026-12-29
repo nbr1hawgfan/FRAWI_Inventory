@@ -1,5 +1,8 @@
 # Franklin Electric (FRAWI) Inventory
 
+**3.3.0 (2026-12-29)**: People works and looks like the Nissan app: Add a person, Change PIN (typed twice, never shown), Name and access, Turn off / Turn on.
+  Delete shows once someone is turned off.
+
 **3.0.0 (2026-12-26)**: new question-first app in Franklin Electric colors. `index.html` + `franklin.css` + `franklin.js`.
 - **Do we have it?** answers by customer ID, part number, load, bill-to ref, inventory receipt or LWH ID, with each pallet's history.
 - **Here is what we have** (pallets, part numbers, pallet history, Excel), **What shipped**, **Shipping volumes**, **Bay map**.
